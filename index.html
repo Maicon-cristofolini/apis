@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Gatinhos 🐱</title>
+    <style>
+        * { 
+            box-sizing: border-box; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        }
+        body { 
+            background-color: #ffeef2; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            min-height: 100vh; 
+            margin: 0; 
+            padding: 20px;
+        }
+        .caixa { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 15px; 
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1); 
+            text-align: center; 
+            max-width: 500px; 
+            width: 100%; 
+        }
+        button { 
+            background-color: #ff6584; 
+            color: white; 
+            border: none; 
+            padding: 12px 24px; 
+            border-radius: 25px; 
+            cursor: pointer; 
+            font-size: 16px; 
+            font-weight: bold;
+            margin-bottom: 20px; 
+            transition: background 0.2s, transform 0.1s;
+        }
+        button:hover { 
+            background-color: #e04d6c; 
+            transform: scale(1.02);
+        }
+        .container-imagem {
+            width: 100%;
+            height: 350px;
+            border-radius: 10px;
+            overflow: hidden;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed #ffb6c1;
+        }
+        #foto-gato {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Faz a foto preencher o espaço bonitinho sem deformar */
+            display: none; /* Começa escondida até a imagem carregar */
+        }
+        #texto-carregando {
+            color: #777;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="caixa">
+        <h2>Gatinho Aleatório 🐱</h2>
+        <p>Clique no botão para carregar uma imagem fofa diretamente da API.</p>
+        
+        <button id="btn-gato">Ver Outro Gatinho</button>
+        
+        <div class="container-imagem">
+            <span id="texto-carregando">Nenhum gatinho carregado ainda...</span>
+            <img id="foto-gato" src="" alt="Gatinho fofo carregado da API">
+        </div>
+    </div>
+
+    <script>
+        // Selecionando os elementos do HTML
+        const botao = document.getElementById('btn-gato');
+        const fotoGato = document.getElementById('foto-gato');
+        const textoCarregando = document.getElementById('texto-carregando');
+
+        // Função que vai na API buscar o gatinho
+        function buscarGatinho() {
+            // Ajusta a tela para o estado de "carregando"
+            textoCarregando.style.display = "block";
+            textoCarregando.innerText = "Chamando um gatinho... 🐾";
+            fotoGato.style.display = "none";
+
+            // Consumindo a API com o Fetch
+            fetch('https://api.thecatapi.com/v1/images/search')
+                .then(resposta => resposta.json()) // Converte a resposta para JSON
+                .then(dados => {
+                    /* Como a API retorna uma lista [ ], nós pegamos o primeiro item dela dados[0]
+                       e extraímos a propriedade .url que contém o link da foto.
+                    */
+                    const linkDaImagem = dados[0].url;
+                    
+                    // Coloca o link na tag <img> e manda ela aparecer
+                    fotoGato.src = linkDaImagem;
+                    fotoGato.style.display = "block";
+                    textoCarregando.style.display = "none";
+                })
+                .catch(erro => {
+                    // Se a API falhar ou cair a internet
+                    textoCarregando.innerText = "Ops! O gatinho fugiu. Tente de novo.";
+                    console.error("Erro ao buscar dados da API:", erro);
+                });
+        }
+
+        // Executa a função quando o botão for clicado
+        botao.addEventListener('click', buscarGatinho);
+
+        // (Opcional) Já carrega um gatinho assim que a página abre
+        buscarGatinho();
+    </script>
+</body>
+</html>
